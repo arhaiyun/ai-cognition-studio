@@ -76,6 +76,7 @@ npm run dev    # 打开 http://127.0.0.1:5173
 | [video-batch-download](labs/video-batch-download/) | 多平台公开视频下载、本地转写 |
 | [content-reader](labs/content-reader/) | 小红书 / B站 / YouTube / X 内容归档技能组 |
 | [social-media-toolkit](labs/social-media-toolkit/) | 社媒图文、视频提取 CLI / MCP（[本机验证](docs/social-media-tools-validation.md)） |
+| [social-publish-loop](labs/social-publish-loop/) | 抖音、小红书四图投稿与回执复盘，默认仅自己可见（[使用手册](docs/social-publishing-loop.md)） |
 | [feishu-doc-writer](labs/feishu-doc-writer/) | Markdown 写入飞书 Wiki 子文档 |
 | [arch-diagram-builder](labs/arch-diagram-builder/) | 交互式分步动画架构图 HTML |
 | [design-studio](labs/design-studio/) | 自媒体设计编排（品牌 + 路由 + 全链路 pipeline） |

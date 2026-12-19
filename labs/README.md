@@ -14,6 +14,7 @@
 | [video-batch-download](video-batch-download/) | Playwright · 视频下载与本地转写 | 本机验证见安装报告 |
 | [content-reader](content-reader/) | 小红书 / B站 / YouTube / X 内容归档技能组 | 已安装，平台限制见报告 |
 | [social-media-toolkit](social-media-toolkit/) | Python · CLI / MCP · 图文视频提取 | 已安装，验证见报告 |
+| [social-publish-loop](social-publish-loop/) | 抖音与小红书四图发布、私密回读和复盘 | [使用手册](../docs/social-publishing-loop.md) |
 | [feishu-doc-writer](feishu-doc-writer/) | 飞书 Wiki 子文档写入 Skill | ✅ 可用 |
 | [prompt-patterns](prompt-patterns/) | Markdown 模板 |
 | [arch-diagram-builder](arch-diagram-builder/) | 交互式分步动画架构图 HTML | ✅ 可用 |

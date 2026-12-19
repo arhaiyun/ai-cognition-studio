@@ -1,0 +1,4 @@
+interface:
+  display_name: "抖音与小红书图文发布闭环"
+  short_description: "从选题、制图到双平台私密发布与回执复盘，默认仅自己可见"
+  default_prompt: "用 $social-publish-loop 把我的选题做成抖音和小红书四图稿，先给我看本地预览，发布时默认仅自己可见。"

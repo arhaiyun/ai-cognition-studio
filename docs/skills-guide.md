@@ -58,6 +58,7 @@ Skill 会根据 **description 里的关键词**自动触发；说不准时可直
 | **social-video-toolkit** | 本地视频抽帧、字幕裁剪、可选 OCR / Google ASR | 「抽帧」「分析烧录字幕」 | `@social-video-toolkit` | `$social-video-toolkit`（手动触发） | [SKILL](../labs/social-video-toolkit/SKILL.md) |
 | **content-reader** | 按平台保存 Markdown、图片、视频和逐字稿 | 「保存这个图文」「整理素材笔记」 | `@content-reader` | `$content-reader` | [SKILL](../labs/content-reader/SKILL.md) |
 | **social-media-toolkit** | 图文元数据、图片下载及独立 CLI / MCP | 「提取正文和图片」 | `@social-media-toolkit` | `$social-media-toolkit` | [SKILL](../labs/social-media-toolkit/SKILL.md) |
+| **social-publish-loop** | 双平台四图稿、默认私密提交、查回执和复盘 | 「做四图预览」「仅自己可见发布并复盘」 | `@social-publish-loop` | `$social-publish-loop` | [用法](social-publishing-loop.md) · [SKILL](../labs/social-publish-loop/SKILL.md) |
 
 ---
 
@@ -125,6 +126,7 @@ cd ~/github/ai-cognition-studio
 | video-batch-download | ✅ | ✅ | ✅ |
 | content-reader 及四个平台子技能 | ✅ | ✅ | ✅ |
 | social-media-toolkit | ✅ | ✅ | ✅ |
+| social-publish-loop | ✅ | ✅ | ✅ |
 | studio-skill-sync | ✅ | ✅ | ✅ |
 | project-incubator | ✅ | — | ✅ |
 | ppt-builder | ❌ 待迁入 | ✅ 仅项目级 | ❌ |

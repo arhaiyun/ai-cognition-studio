@@ -1,9 +1,10 @@
 // node scripts/media-loop-ams.mjs <slug> [--simulate|--record]
 // Local tRPC calls only. Every run owns a fresh SQLite file and Markdown tree.
-import { createHash, randomUUID } from "node:crypto";
+import { buildManifest } from "./media-manifest.mjs";
+import { randomUUID } from "node:crypto";
 import { checkReceipts, platforms, saveRate } from "./media-receipts.mjs";
 import assert from "node:assert/strict";
-import { readdirSync, cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -23,21 +24,7 @@ const fields = [post.topic, post.brand, post.master, ...platforms.flatMap(p => [
 if (simulate) fields.push(post.nextTopic);
 assert(fields.every(s => typeof s === "string" && s.trim()), "Missing or empty field in post.json");
 
-const hash = data => createHash("sha256").update(data).digest("hex");
-const assets = (post.cards ?? []).map(({label},i) => {
-  const file = String(i+1).padStart(2,"0")+".png";
-  const bytes = readFileSync(join(input,"cards",file));
-  assert.equal(bytes.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
-  assert.equal(bytes.readUInt32BE(16),1080);
-  assert.equal(bytes.readUInt32BE(20),1440);
-  return {file,label,size:bytes.length,sha256:hash(bytes)};
-});
-if (assets.length) {
-  const files = readdirSync(join(input,"cards")).filter(f=>f.endsWith(".png")).sort();
-  assert.deepEqual(files,assets.map(a=>a.file),"Remove stale cards before upload");
-  assert.equal(new Set(assets.map(a=>a.sha256)).size,assets.length,"Duplicate card");
-}
-const revision = hash(JSON.stringify({post,assets}));
+const {revision,assets} = buildManifest(input,post);
 const feedback = record ? JSON.parse(readFileSync(join(input,"receipts.json"),"utf8")) : null;
 const verified = record ? checkReceipts(feedback,post,revision) : null;
 if (record) {

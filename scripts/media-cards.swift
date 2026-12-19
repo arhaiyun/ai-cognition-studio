@@ -8,6 +8,7 @@ struct Panel: Decodable {
 }
 struct Article: Decodable {
     let brand: String
+    let series: String?
     let cards: [Panel]
 }
 guard CommandLine.arguments.count == 2 else { fatalError("Expected post directory") }
@@ -75,7 +76,7 @@ func cup(_ x:CGFloat,_ y:CGFloat,_ n:Int) {
 func draw(_ a:Panel,_ idx:Int) {
     NSGradient(starting:ink,ending:color(0x1a2744))!.draw(in:rect(0,0,w,h), angle:-45)
     fill(80,89,18,37,blue,5)
-    text("AI 副驾实践手记",116,78,38,white,"Semibold")
+    text(article.series ?? "AI 副驾实践手记",116,78,38,white,"Semibold")
     text(String(format:"%02d / %02d",idx+1,article.cards.count),1000,85,31,sub,"mono",240,1)
     fill(80,162,920,2,line)
     text(a.label,80,224,41,sky,"Semibold")
