@@ -38,3 +38,26 @@ test("空指标不当零，拒绝负数和无效快照", () => {
   for (const bad of [{readsPlays:-1},{saves:0.1},{observedAt:"2025-05-01T00:00:00Z"}])
     assert.throws(()=>check({...dy, metrics:{...metrics,...bad}}));
 });
+
+const locked = { ...live, visibility:"private", managementLabel:"私密", imageCount:4 };
+const privatePost = { ...post, brand:"测试", cards:Array(4) };
+const privateCheck = (a,b,extra={}) => checkReceipts({
+  revision:"current", platforms:{ douyin:a, xiaohongshu:b }, ...extra
+},privatePost,"current");
+
+test("后台标为私密时允许无分享链接，核对账号、图数和可见性",()=>{
+  const x = { ...locked, managementLabel:"仅自己可见" };
+  assert(privateCheck(locked,x).published);
+  assert(!privateCheck(locked,x).reviewable);
+  for(const bad of [{managementLabel:"公开"},{visibility:"public"},{account:"其他"},{imageCount:3},
+    {url:"https://douyin.invalid/"},{managementLabel:"审核中"}]) {
+    assert.throws(()=>privateCheck({...locked,...bad},x));
+  }
+});
+test("私密投递复盘可不填缺失指标，仍需两端后台确认和复盘意见",()=>{
+  const review={reviewKind:"delivery",observation:"两端均显示锁定",nextTopic:"下一次测试"};
+  assert(privateCheck(locked,locked,review).reviewable);
+  assert(!privateCheck(locked,{...draft,status:"pending"},review).reviewable);
+  assert.throws(()=>privateCheck(locked,locked,{reviewKind:"delivery"}));
+  assert.throws(()=>check(dy,xhs,review));
+});

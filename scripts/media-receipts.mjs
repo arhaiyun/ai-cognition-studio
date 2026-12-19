@@ -28,7 +28,15 @@ export function checkReceipts(input, post, revision) {
       continue;
     }
     assert(["public","private"].includes(r.visibility));
-    assert(patterns[p].test(r.url), "Use a canonical post URL without tracking or authentication parameters");
+    // A locked post may be visible only in the owner's management list.
+    if (r.visibility === "private" && (r.url == null || input.reviewKind === "delivery")) {
+      assert.equal(r.account, post.brand);
+      assert(["私密","仅自己可见","仅我可见"].includes(r.managementLabel));
+      assert(Number.isInteger(r.imageCount) && r.imageCount > 0 && r.imageCount === post.cards?.length);
+    }
+    if (r.visibility === "public" || r.url != null) {
+      assert(typeof r.url === "string" && patterns[p].test(r.url), "Use a canonical post URL without tracking or authentication parameters");
+    }
     assert(timestamp(r.publishedAt) <= checked);
     if (!r.metrics) continue;
     const observed = timestamp(r.metrics.observedAt);
@@ -41,12 +49,14 @@ export function checkReceipts(input, post, revision) {
     assert(Object.keys(r.metrics).length > 1, "Omit metrics until a counter is available");
   }
   const published = platforms.every(p => receipts[p]?.status === "published");
-  const reviewable = published && platforms.every(p => receipts[p].metrics);
+  const delivery = input.reviewKind === "delivery";
+  if (delivery) assert(Object.values(receipts).every(r => r.status !== "published" || r.visibility === "private"));
+  const reviewable = published && (delivery || platforms.every(p => receipts[p].metrics));
   if (reviewable) {
     assert(typeof input.observation === "string" && input.observation.trim(), "Add an observation from the reports");
     assert(typeof input.nextTopic === "string" && input.nextTopic.trim(), "Add a topic based on the observation");
   }
-  return { receipts, published, reviewable };
+  return { receipts, published, reviewable, delivery };
 }
 
 export function saveRate({ readsPlays, saves }) {

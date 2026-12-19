@@ -51,7 +51,7 @@ node --test scripts/media-receipts.test.mjs
 }
 ```
 
-`xiaohongshu` 结构相同。回填时保留另一端已核实的记录。只有平台确认已发布后，才能把 `status` 设为 `published`，并补上 `visibility`（`public` 或 `private`）、`publishedAt`、`url`。各时间均用带时区的 ISO 字符串。支持抖音 `/note/数字`、`/video/数字` 和小红书 `/explore/笔记ID`、`/discovery/item/笔记ID`。
+`xiaohongshu` 结构相同。回填时保留另一端已核实的记录。只有平台确认已发布后，才能把 `status` 设为 `published`，并补上 `visibility`（`public` 或 `private`）、`publishedAt`。公开作品必须提供 `url`。各时间均用带时区的 ISO 字符串。支持抖音 `/note/数字`、`/video/数字` 和小红书 `/explore/笔记ID`、`/discovery/item/笔记ID`。
 
 每端可附 `metrics`，包含采集时刻 `observedAt` 和可核实的 `readsPlays`、`views`、`likes`、`saves`、`comments`、`shares`、`newFollowers` 等非负整数。两端均有指标时，补上顶层 `observation` 和 `nextTopic`。这些是人工核对或 Agent 从后台读回的数据，脚本只检查格式、版本和一致性，不联网验证。
 
@@ -59,4 +59,12 @@ node --test scripts/media-receipts.test.mjs
 node scripts/media-loop-ams.mjs tiny-check --record
 ```
 
-核对 `ams-record/result.json` 的 `platformChecks`。仅一端发出、草稿或审核中会保留记录，整包仍为 `drafted`。两端作品均发布后才回填两条链接，整包进入 `published`。两端均有指标、观察和下一题后进入 `retrospected`。每次生成独立快照，以上动作均不触发平台发帖。
+核对 `ams-record/result.json` 的 `platformChecks`。仅一端发出、草稿或审核中会保留记录，整包仍为 `drafted`。两端作品均发布后才登记两条发布记录，整包进入 `published`。两端均有指标、观察和下一题后进入 `retrospected`。每次生成独立快照，以上动作均不触发平台发帖。
+
+### 仅自己可见的发布测试
+
+发出前逐端确认仅本人可见，关闭跨平台同步。作品管理里已出现同一篇私密作品时，直接核对已有记录，避免重复发布。上传进度、编辑页预览和提交请求本身均不能证明成功。
+
+私密作品可能没有可复制的 URL。此时省略 `url`，脚本在隔离数据库中保存空链接，不生成占位链接。账号名必须与该批次署名一致。每端用 `managementLabel` 记录管理页的锁定状态（私密、仅自己可见或仅我可见），用 `imageCount` 记录核对过的图数。请一并保留核对依据 `evidence`，例如标题、时间、图片顺序及分享按钮状态。仅显示到分钟的发布时间可以秒数 00 保存，另标 `timePrecision` 为 `minute`。
+
+两端只验证私密投递时，在回执顶层加 `"reviewKind": "delivery"`。两端回读都通过且填写 `observation` 和 `nextTopic` 后可完成流程复盘。后台显示横线的指标不填，明确显示 0 才录入 0。账号数据和真实回执始终只放在 `.private/`。

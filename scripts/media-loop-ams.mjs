@@ -1,6 +1,6 @@
 // node scripts/media-loop-ams.mjs <slug> [--simulate|--record]
 // Local tRPC calls only. Every run owns a fresh SQLite file and Markdown tree.
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { checkReceipts, platforms, saveRate } from "./media-receipts.mjs";
 import assert from "node:assert/strict";
 import { readdirSync, cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
@@ -117,13 +117,19 @@ if ((simulate || verified?.published) && result.ok) {
     const r = verified?.receipts[p];
     const accountId = (simulate ? "sim-" : "manual-") + p;
     ctx.db.insert(schema.accounts).values({ id: accountId, name: r?.account ?? "模拟账号", platform: p, createdAt }).run();
-    const url = r?.url ?? `https://${p}.invalid/post/${encodeURIComponent(draftId)}`;
-    const publication = await api.publish.backfill({ draftId, accountId, publishedAt: r?.publishedAt ?? createdAt, url });
+    const url = simulate ? `https://${p}.invalid/post/${encodeURIComponent(draftId)}` : r.url ?? null;
+    const values = { draftId, accountId, publishedAt: r?.publishedAt ?? createdAt, url };
+    // The AMS form requires a URL. Its local database allows a verified private post without one.
+    const publication = url
+      ? await api.publish.backfill(values)
+      : ctx.db.insert(schema.publications).values({
+          ...values, id: randomUUID(), platform: p, publishMode: "manual", status: "published"
+        }).returning().get();
     const [entry] = await api.publish.calendar();
     const receipt = entry.drafts.find(d => d.id === draftId)?.publication;
     assert.equal(receipt?.url, url);
     assert.equal(receipt.status, "published");
-    const observed = { receipt };
+    const observed = { receipt, saveRate: null };
     result.platforms[p][simulate ? "simulation" : "manual"] = observed;
     if (!simulate && !r.metrics) continue;
     const sample = p === "douyin" ? { readsPlays: 200, saves: 6 } : { readsPlays: 100, saves: 8 };
@@ -135,15 +141,24 @@ if ((simulate || verified?.published) && result.ok) {
     Object.assign(observed,{metrics,saveRate:saveRate(metrics)});
   }
   // AMS advances the database after its first receipt. Sync Markdown after both.
-  assert.equal((await api.content.getById({id:packageId})).status, "published");
-  ctx.services.content.patchBriefFields(mdPath,{status:"published"});
+  if ((await api.content.getById({id:packageId})).status === "ready_to_publish") {
+    await setStatus("published");
+  } else {
+    assert.equal((await api.content.getById({id:packageId})).status, "published");
+    ctx.services.content.patchBriefFields(mdPath,{status:"published"});
+  }
   if (simulate || verified.reviewable) {
     const recap = platforms.map(p => {
+      if (verified?.delivery) {
+        const r = verified.receipts[p];
+        return [p === "douyin" ? "抖音" : "小红书", r.title, r.managementLabel, r.imageCount+" 张", r.publishedAt].join(" · ");
+      }
       const rate = result.platforms[p][simulate ? "simulation" : "manual"].saveRate;
       return p + (simulate ? " 模拟收藏率 " : " 收藏率 ") + (rate == null ? "暂无" : (rate*100).toFixed(1)+"%");
     });
     const title = simulate ? post.nextTopic : feedback.nextTopic;
-    const note = simulate ? "# 演练数据，仅核验回流流程" : "# 后台人工核对记录\n\n"+feedback.observation;
+    const note = simulate ? "# 演练数据，仅核验回流流程" :
+      (verified.delivery ? "# 私密发布流程复盘（不评价传播效果）" : "# 后台人工核对记录")+"\n\n"+feedback.observation;
     result.retrospective = [note,...recap,"下一题 · "+title].join("\n\n");
     writeFileSync(join(root, mdPath, "retrospective.md"), result.retrospective+"\n");
     await setStatus("retrospected");
