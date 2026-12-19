@@ -14,6 +14,8 @@ summary: 四套自媒体工具的分工、调用方式、本地 tiny 模型复�
 
 ## 按任务选择
 
+素材核对完毕后，参照[抖音与小红书图文发布和复盘](social-publishing-loop.md)制作双平台图文、演练回填并记录真实发布结果。
+
 | 任务 | 入口 | 当前边界 |
 |---|---|---|
 | 抖音、小红书、B站视频下载与本地转写 | [video-batch-download](../labs/video-batch-download/) | 公共视频；tiny 默认 CPU/int8；B站此前已通过下载与抽帧验证 |
